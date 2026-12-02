@@ -1,6 +1,6 @@
 # Portstone · 末地岩传送
 
-Endstone（Minecraft 基岩版）服务端传送套件。插件本体为 Cython 编译的原生扩展，发行包内不含 Python 源码。
+Endstone 服务端的传送插件，操作都在游戏内的表单里，不用记一堆命令。
 
 - 插件名：`portstone`
 - 主命令：`/ps`（原生表单界面）
