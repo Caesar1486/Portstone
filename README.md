@@ -15,19 +15,17 @@ Endstone 服务端的传送套件。家园、公共传送点、玩家互传、�
 | --- | --- |
 | 服务端 | Endstone `0.11.x` |
 | BDS | `1.26.x` |
-| Python | `3.11` / `3.12` / `3.13`，64 位 |
+| Python | `3.11` / `3.12` / `3.13`，64 位（abi3，一份二进制通用） |
 | 系统 | Linux x86_64、Windows x64 |
 
 ## 安装
 
-1. 按服务端系统选包，两个只装一个：
-   - Linux：`endstone_portstone-1.0.0-py3-none-linux_x86_64.whl`
-   - Windows：`endstone_portstone-1.0.0-py3-none-win_amd64.whl`
+1. 下载 `endstone_portstone-1.0.0-py3-none-any.whl`。
 2. 把 wheel 放进服务端的 `plugins/` 目录。
 3. 启动服务端。首次运行会生成 `plugins/portstone/config.toml` 和 `lang/` 语言包。
 4. 改完配置重启，或 `/ps reload` 热重载。
 
-包内按 `系统-cp版本` 分目录存放扩展模块，启动时自动挑当前解释器那一份。Python 版本不在 3.11–3.13 内会直接报错并列出包内已有的版本。
+包内带 Linux 与 Windows 两套扩展模块，启动时按 `sys.platform` 选择，Linux x86_64 与 Windows x64 共用一个包。其他平台 import 时直接报错，并列出当前平台、Python 版本与包内实际存在的目录名。
 
 ## 命令
 

@@ -2,29 +2,28 @@ Portstone
 Endstone（基岩版）服务端传送套件
 ==============================================
 
-一、下载哪个包
---------------
-按服务端系统选一个，只装一个，不要两个都放：
+一、装哪个包
+------------
+只有一个包，Linux 和 Windows 都用它：
 
-  Linux x86_64   endstone_portstone-1.0.0-py3-none-linux_x86_64.whl
-  Windows x64    endstone_portstone-1.0.0-py3-none-win_amd64.whl
+  endstone_portstone-1.0.0-py3-none-any.whl
 
-每个包里带 Python 3.11 / 3.12 / 3.13 三套扩展模块，启动时按当前解释器
-挑对应的那一份，其余不会加载。解释器版本不在 3.11–3.13 范围内会直接
-抛 ImportError 并列出包里已有的版本，不会带病运行。
+包里带 Linux 与 Windows 两套扩展模块，启动时按系统自动选，多出来的
+不会加载。二进制按 abi3 编译，Python 3.11 / 3.12 / 3.13 共用同一份。
+只支持 Linux x86_64 与 Windows x64，其他平台在 import 阶段直接抛
+ImportError，会写明当前平台、Python 版本和包里实际有的目录名。
 
 二、环境要求
 ------------
 Endstone 0.11.x，BDS 1.26.x，Python 3.11 / 3.12 / 3.13，64 位。
-Linux 需要 x86_64，Windows 需要 x64。ARM 服务器没有现成二进制，得在
-目标机按 tools/build.py 重编。
+系统只支持 Linux x86_64 与 Windows x64，ARM 跑不了。
 
 部署目录不要带中文。中文路径下 Endstone 会 pybind11 cast_error 直接
 起不来服，换路径就好，不是插件的问题。
 
 三、安装
 --------
-1. 把对应系统的 whl 拷进服务端 plugins/。
+1. 把 whl 拷进服务端 plugins/。
 2. 启动一次，生成 plugins/portstone/config.toml 与 lang/。
 3. 改 config.toml，游戏里 /ps reload 生效，不用重启。
 4. 进服输 /ps 打开传送中心。
