@@ -1,0 +1,93 @@
+Portstone · 末地岩传送
+Endstone（基岩版）服务端插件
+==============================================
+
+包内只有一个文件：
+  endstone_portstone-1.0.0-py3-none-any.whl
+
+一、这版是什么
+--------------
+插件本体已经 Cython 编译成原生扩展（Linux 是 .so，Windows 是 .pyd），
+发行包里没有 .py 源码，只剩一个二十来行的加载器 __init__.py。
+反编译出来是机器码，函数名被 mangle，没有可读语句结构，要改逻辑
+得先反汇编再逆推，成本比拆 .pyc 高一个数量级。
+
+同一个 whl 里带了六个目录：
+  portstone/_native/linux-cp311/   linux-cp312/   linux-cp313/
+  portstone/_native/win32-cp311/   win32-cp312/   win32-cp313/
+启动时读 sys.platform 与 sys.version_info 取 cpXYZ，只把对应的那一个
+接进包搜索路径，其余五份根本不会加载。版本对不上会直接抛 ImportError
+并列出包里有哪些版本，不会带病运行。
+
+二、平台
+--------
+Linux x86_64：3.11 / 3.12 / 3.13 三套都在真实服务端跑过（BDS 1.26.65.1）
+Windows x64 ：3.11 / 3.12 / 3.13 三套由 GitHub Actions 的 windows-latest
+              编出，与 Linux 走同一份源码、同一组编译参数
+ARM 服务器没有现成二进制，得在目标机重编。
+
+三、安装
+--------
+1. whl 拷到服务端 plugins/。
+2. 启动一次，生成 plugins/portstone/{config.toml, lang/, data.json}。
+3. 改 config.toml 后游戏里 /ps reload 生效，不用重启。
+4. 进服输 /ps 打开主菜单。
+
+Endstone 0.11.x + BDS 1.26.x。部署目录别带中文，中文路径下 Endstone
+会 pybind11 cast_error 直接起不来服，这条路走不通，不是插件的问题。
+
+四、命令
+--------
+/ps                                     主菜单
+/ps menu | reload | selftest | stats | version
+
+/home [名字]      /sethome [名字]      /delhome <名字>      /homes
+/warp [名字]      /warps               /setwarp <名字>      /delwarp <名字>
+/tpa <玩家>       /tpahere <玩家>      /tpaccept  /tpdeny  /tptoggle
+/back             /rtp [维度] [半径]   /spawn  /setspawn  /delspawn
+/ptp <玩家>       /ptphere <玩家>      /ptppos <x> <y> <z> [维度]
+/money [玩家]     /pay <玩家> <金额>   /eco <give|take|set> <玩家> <金额>
+
+五、权限（前缀 portstone.）
+---------------------------
+所有人：command.use、home.use、home.set、warp.use、tpa.use、back.use、
+        rtp.use、spawn.use、economy.use
+扩容：home.limit.5 / .10 / .20 / .50、home.unlimited
+OP：warp.admin、spawn.admin、admin.tp、admin.reload、admin.selftest、
+    economy.admin、bypass
+
+六、经济（config.toml → economy.provider）
+------------------------------------------
+internal    插件自带钱包，零依赖，默认
+scoreboard  读写记分板目标，和 YEssential 的计分板经济共用同一份钱
+none        全体免费
+单项费用：home.use_cost / home.set_cost / warp.use_cost / tpa.cost /
+tpa.here_cost / rtp.cost / spawn.cost / back.cost，0 为免费。
+
+七、数据与日志
+--------------
+plugins/portstone/data.json                 家园/传送点/回城点/偏好/冷却/余额/统计
+plugins/portstone/logs/audit-YYYYMMDD.log   每次传送、每次增删一行
+
+八、验证
+--------
+单测 17/17。
+真服：Python 3.12 + BDS 1.26.65.1 → 49/49；Python 3.13 + 同一份 BDS → 49/49。
+最终这份 whl（Linux 三套 + Windows 三套合成后的那一个）在 3.12 真服
+重跑了一遍探针，仍是 49/49。
+
+编译期踩到并修掉的问题：
+- Cython 默认按类型注解做运行时校验，把 TOML 配置对象（dict 子类）当 dict 拒了，
+  改 annotation_typing=False
+- 事件处理器在原生模块里注解会退化成字符串，Endstone 校验签名失败，
+  listeners 单独用字节码编
+- 原生模块的 __file__ 落在 _native 子目录，config/lang 释放路径跟着跑偏，
+  资源按版本各放一份
+- CI 里 Windows 控制台默认 cp1252，构建脚本打中文直接 UnicodeEncodeError，
+  输出改 ASCII
+
+九、边界
+--------
+- 原生扩展只覆盖逻辑层，config.toml 和语言包是明文，那是给你改的，不是藏的。
+- 服务端没人时区块不生成，随机传送会提示找不到落脚处，不会瞎传。
+- 反编译不是不可能，只是贵：任何 Python 方案都做不到"没人能破"。
