@@ -1,71 +1,47 @@
-# Portstone · 末地岩传送
+# Portstone 末地岩传送
 
-Endstone（Minecraft 基岩版）服务端传送套件。插件本体为 Cython 编译的原生扩展，发行包内不含 Python 源码。
+Endstone 服务端的传送插件，操作都在游戏内的表单里，不用记一堆命令。
 
-- 插件名：`portstone`
-- 主命令：`/ps`（原生表单界面）
-- 管理命令：`/ptp`、`/ptphere`、`/ptppos`
-- 权限前缀：`portstone.`
-- 数据目录：`plugins/portstone/`
-- 环境：Endstone `0.11.x` + BDS `1.26.x`，Python 3.11 / 3.12 / 3.13
+下载只有一个 whl：`endstone_portstone-1.0.0-py3-none-any.whl`。里面按平台和 Python 版本备了六份二进制，Windows 和 Linux 都在同一个包里，启动时自己认环境，装的时候不用挑。
 
-## 下载
+## 装法
 
-到 [Releases](https://github.com/Caesar1486/Portstone/releases) 取：
+把 whl 丢进服务端 `plugins/` 目录，起服。第一次启动会在 `plugins/portstone/` 生成配置和语言包，改完 `/ps reload` 生效，不用重启。进服打 `/ps` 出主菜单。
 
-- `endstone_portstone-1.0.0-py3-none-any.whl`：插件本体，放进服务端 `plugins/` 即可
-- `Portstone.zip`：同一个 whl 加安装说明，打包给不想改后缀名的人
+服务端要 Endstone 0.11.x、BDS 1.26.x，Python 3.11 到 3.13 都行。
 
-同一个 whl 内含 6 份原生模块（linux/win32 × cp311/312/313），启动时按系统与解释器版本自动挑选，其余不加载。
+有个坑先说：部署路径别带中文。Endstone 在中文路径下起不来，会报 pybind11 的 cast 错误，这跟插件没关系，换个纯英文路径就好。
 
 ## 功能
 
-- 家园：多套家园、命名、删除，上限按权限组扩容
-- 传送点：公共/私人点，分页浏览，管理员可增删
-- TPA：申请、接受、拒绝、取消，带冷却与超时
-- 返回：死亡点与上一位置的回退栈
-- 随机传送：范围内随机落点，避开液体与危险方块
-- 回城：按维度记录主城
-- 管理员传送：送到玩家、把玩家拉过来、送到坐标（±30000000 校验）
-- 读条与冷却：可配置，移动或受伤打断
-- 跨维度：主世界、下界、末地之间保持坐标与朝向
-- 反馈：音效与粒子，玩家可单独关闭
-- 经济：可选扣费，provider 支持 `internal` / `scoreboard`（与 YEssential 计分板经济互通）/ `none`
+家园可以开多套，起名字、删、按权限组加数量。传送点分公共和自己用两种，列表能翻页。玩家之间 `/tpa` 申请，接受拒绝都有，也能直接关掉接收。`/back` 回上一个位置或者死亡点。随机传送会避开岩浆和水，找不到落脚处就提示，不会把人扔进虚空。回城点按维度分别记。管理员能把人送走也能拉过来，坐标传送卡在 ±30000000 以内。
 
-## 安装
-
-1. 下载 whl，放进服务端 `plugins/`
-2. 启动一次，生成 `plugins/portstone/config.toml` 与语言包
-3. 改配置后 `/ps reload` 生效
-4. 进服输 `/ps`
-
-部署路径不要带中文，Endstone 在中文路径下会 `pybind11::cast_error` 直接起不来服。
+传送默认有读条，走动或者挨打会断，秒数在配置里改，写 0 就是瞬移。跨维度不掉坐标和朝向。音效粒子玩家能单独关。经济可选扣费，默认插件自带钱包，也能接 YEssential 的计分板经济，或者全免费。
 
 ## 命令
 
-| 命令 | 说明 |
-| --- | --- |
-| `/ps` | 主菜单 |
-| `/home` `/sethome` `/delhome` `/homes` | 家园 |
-| `/warp` `/warps` `/setwarp` `/delwarp` | 传送点 |
-| `/tpa` `/tpahere` `/tpaccept` `/tpdeny` `/tptoggle` | 玩家互传 |
-| `/back` | 返回上一位置 |
-| `/rtp [维度] [半径]` | 随机传送 |
-| `/spawn` `/setspawn` `/delspawn` | 回城 |
-| `/ptp` `/ptphere` `/ptppos` | 管理员传送 |
-| `/money` `/pay` `/eco` | 经济 |
-| `/ps reload` `/ps selftest` `/ps stats` `/ps version` | 管理 |
+玩家侧：`/home` `/sethome` `/delhome` `/homes`，`/warp` `/warps`，`/tpa` `/tpahere` `/tpaccept` `/tpdeny` `/tptoggle`，`/back`，`/rtp [维度] [半径]`，`/spawn`。
 
-## 验证
+管理侧：`/setwarp` `/delwarp` `/setspawn` `/delspawn`，`/ptp <玩家>` `/ptphere <玩家>` `/ptppos <x> <y> <z> [维度]`，`/eco <give|take|set> <玩家> <金额>`。
 
-- 单测 17/17
-- 真实服务端（BDS 1.26.65.1）：Python 3.12 → 49/49，Python 3.13 → 49/49
-- 六平台二进制由 GitHub Actions 分别在 `windows-latest` 与 `ubuntu-latest` 上编译，合成后再次在 3.12 真服跑通 49/49
+`/ps` 下面还有 `menu`、`reload`、`selftest`、`stats`、`version`。装完不放心先打 `selftest`，它会自己跑一遍。
 
-## 关于逆向
+## 权限
 
-发行包内没有 `.py`，只有各平台原生模块和一份二十来行的加载器。反编译得到的是机器码，函数名被 mangle，还原成可改的源码成本远高于 `.pyc`。任何 Python 方案都做不到绝对不可破，能做到的是把门槛抬到需要专业反汇编的程度。
+前缀 `portstone.`。玩家侧 command.use、home.use、home.set、warp.use、tpa.use、back.use、rtp.use、spawn.use、economy.use 默认开着。
+
+家园扩容用 `home.limit.5`、`.10`、`.20`、`.50`，或者直接给 `home.unlimited`。
+
+管理侧是 warp.admin、spawn.admin、admin.tp、admin.reload、admin.selftest、economy.admin、bypass。
+
+## 配置
+
+在 `plugins/portstone/config.toml`。常改的几个：`teleport.warmup_seconds` 读条，`teleport.cooldown_seconds` 冷却，`home.default_limit` 家园默认数量，`random.min_radius` 和 `max_radius` 随机传送范围，`economy.provider` 选 internal / scoreboard / none。
+
+语言包在 `plugins/portstone/lang/`，中英文各一份，键是对齐的，想改措辞直接动 JSON。
+
+数据写 `plugins/portstone/data.json`，每次传送和每次增删会在 `plugins/portstone/logs/` 留一行。
 
 ## 许可
 
-MIT。使用、修改二进制均可，转载注明来源。
+MIT。
