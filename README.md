@@ -144,7 +144,7 @@ Endstone 服务端的传送套件。家园、公共传送点、玩家互传、�
 
 | 项 | 默认 | 说明 |
 | --- | --- | --- |
-| `provider` | internal | `internal` 插件自带钱包；`scoreboard` 复用记分板目标；`none` 全免费 |
+| `provider` | internal | `internal` 插件自带钱包；`scoreboard` 复用记分板目标；`moneyconnect` 走 MoneyConnect 经济服务；`none` 全免费 |
 | `currency` | 金币 | 货币名 |
 | `start_balance` | 100.0 | 新玩家初始余额 |
 | `max_balance` | 1e9 | 单人余额上限 |
