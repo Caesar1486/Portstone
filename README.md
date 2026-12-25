@@ -2,7 +2,7 @@
 
 Endstone 服务端的传送套件。家园、公共传送点、玩家互传、返回、随机传送、回城，全部走原生表单界面，也可以在聊天栏打命令。
 
-核心逻辑编译成扩展模块发布，包里不含 Python 源码。
+核心逻辑以 Python 字节码（`.pyc`）发布，包里不含源码；按解释器版本分了四份（cp311–cp314），import 时自动选对应的那份。
 
 - 插件名：`portstone`
 - 主命令：`/ps`
@@ -15,17 +15,17 @@ Endstone 服务端的传送套件。家园、公共传送点、玩家互传、�
 | --- | --- |
 | 服务端 | Endstone `0.11.x` |
 | BDS | `1.26.x` |
-| Python | `3.11` / `3.12` / `3.13`，64 位（abi3，一份二进制通用） |
-| 系统 | Linux x86_64、Windows x64 |
+| Python | `3.11` / `3.12` / `3.13` / `3.14`，64 位 |
+| 系统 | Linux x86_64、Windows x64（跟 Endstone 的 wheel 走） |
 
 ## 安装
 
-1. 下载 `endstone_portstone-1.0.0-py3-none-any.whl`。
+1. 下载 `endstone_portstone-1.0.1-py3-none-any.whl`。
 2. 把 wheel 放进服务端的 `plugins/` 目录。
 3. 启动服务端。首次运行会生成 `plugins/portstone/config.toml` 和 `lang/` 语言包。
 4. 改完配置重启，或 `/ps reload` 热重载。
 
-包内带 Linux 与 Windows 两套扩展模块，启动时按 `sys.platform` 选择，Linux x86_64 与 Windows x64 共用一个包。其他平台 import 时直接报错，并列出当前平台、Python 版本与包内实际存在的目录名。
+Python 3.11 – 3.14 共用一个包。`portstone/_pyc/` 下按 `cp311`–`cp314` 放了四份字节码，import 时按当前解释器版本选。版本不在里面时 import 直接报错，并列出包内实际有的目录名。
 
 ## 命令
 

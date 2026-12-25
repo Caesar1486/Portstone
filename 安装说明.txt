@@ -4,19 +4,19 @@ Endstone（基岩版）服务端传送套件
 
 一、装哪个包
 ------------
-只有一个包，Linux 和 Windows 都用它：
+只有一个包，各平台通用：
 
-  endstone_portstone-1.0.0-py3-none-any.whl
+  endstone_portstone-1.0.1-py3-none-any.whl
 
-包里带 Linux 与 Windows 两套扩展模块，启动时按系统自动选，多出来的
-不会加载。二进制按 abi3 编译，Python 3.11 / 3.12 / 3.13 共用同一份。
-只支持 Linux x86_64 与 Windows x64，其他平台在 import 阶段直接抛
-ImportError，会写明当前平台、Python 版本和包里实际有的目录名。
+核心模块是 Python 字节码（.pyc），按解释器版本分了四份，放在
+portstone/_pyc/cp311 到 cp314，import 时按当前 Python 版本自动选。
+Python 3.11 / 3.12 / 3.13 / 3.14 共用这一个包。版本不在里面时
+import 直接抛 ImportError，会写明包内实际有的目录名。
 
 二、环境要求
 ------------
-Endstone 0.11.x，BDS 1.26.x，Python 3.11 / 3.12 / 3.13，64 位。
-系统只支持 Linux x86_64 与 Windows x64，ARM 跑不了。
+Endstone 0.11.x，BDS 1.26.x，Python 3.11 / 3.12 / 3.13 / 3.14，64 位。
+系统跟 Endstone 的 wheel 走：Linux x86_64、Windows x64。
 
 部署目录不要带中文。中文路径下 Endstone 会 pybind11 cast_error 直接
 起不来服，换路径就好，不是插件的问题。
@@ -107,11 +107,13 @@ plugins/portstone/data.bak.json            启动时的自动备份
 九、验证
 --------
 单元测试 17/17。
-真服：Python 3.12 + BDS 1.26.65.1，49/49；Python 3.13 + 同一份 BDS，
-49/49。Linux 与 Windows 的二进制走同一份源码、同一组编译参数。
+真服：Python 3.12 + Endstone 0.11.16 / BDS 1.26.65.1，49/49；Python 3.13 +
+同一份 BDS，49/49。
+1.0.1 的包里四份字节码（cp311–cp314）分别在 Python 3.11 / 3.12 / 3.13 / 3.14
+下 import 过；3.12 在服务端加载启用。
 
 十、其它
 --------
-- 原生扩展编译的是逻辑层，config.toml 和语言包是明文，本来就要你改。
+- 逻辑层是编译好的字节码，config.toml 和语言包是明文，本来就要你改。
 - 服务端无人时区块不生成，随机传送会提示找不到落脚处，不会硬传。
 - 传送点、家园这些数据都在 data.json，换服搬过去直接能用。
